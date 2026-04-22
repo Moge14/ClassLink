@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClassLink — School Hub</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ═══════════════ AUTH SCREEN ═══════════════ -->
+<div id="auth-screen">
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-icon">🎓</div>
+        <div>
+          <h1>ClassLink</h1>
+          <span>Your school hub — better than Teams</span>
+        </div>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-tab="login">Sign In</button>
+        <button class="auth-tab" data-tab="register">Create Account</button>
+      </div>
+
+      <div id="auth-error" class="auth-error hidden"></div>
+
+      <!-- Login -->
+      <div id="login-form">
+        <div class="form-group">
+          <label>Username</label>
+          <input id="login-user" type="text" placeholder="Enter your username" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input id="login-pass" type="password" placeholder="Enter your password" autocomplete="current-password">
+        </div>
+        <button id="btn-login" class="btn btn-primary btn-full">Sign In →</button>
+        <p style="margin-top:14px;font-size:12px;color:var(--text3);text-align:center">
+          Demo: <b>teacher</b> / teacher123 &nbsp;|&nbsp; <b>student1</b> / pass123
+        </p>
+      </div>
+
+      <!-- Register -->
+      <div id="register-form" class="hidden">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input id="reg-name" type="text" placeholder="Your full name">
+        </div>
+        <div class="form-group">
+          <label>Username</label>
+          <input id="reg-user" type="text" placeholder="Choose a username" autocomplete="username">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input id="reg-pass" type="password" placeholder="At least 6 characters" autocomplete="new-password">
+        </div>
+        <div class="form-group">
+          <label>Account Type</label>
+          <select id="reg-role">
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+        </div>
+        <div id="teacher-code-wrap" class="form-group hidden">
+          <label>Teacher Access Code</label>
+          <input type="text" placeholder="Enter code provided by school">
+        </div>
+        <button id="btn-register" class="btn btn-primary btn-full">Create Account →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ APP SCREEN ═══════════════ -->
+<div id="app-screen" class="app hidden">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="sidebar-logo">🎓</div>
+      <div>
+        <div class="sidebar-title">ClassLink</div>
+        <div class="sidebar-subtitle">School Hub</div>
+      </div>
+    </div>
+
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebar-user-avatar">?</div>
+      <div>
+        <div class="user-name" id="sidebar-user-name">Loading…</div>
+        <div class="user-role" id="sidebar-user-role">—</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <div class="nav-label">Main</div>
+        <div class="nav-item" data-page="dashboard">
+          <span class="nav-icon">🏠</span>
+          <span>Dashboard</span>
+        </div>
+        <div class="nav-item" data-page="forums">
+          <span class="nav-icon">💬</span>
+          <span>Forums</span>
+        </div>
+        <div class="nav-item" data-page="chat">
+          <span class="nav-icon">✉️</span>
+          <span>Messages</span>
+        </div>
+        <div class="nav-item" data-page="files">
+          <span class="nav-icon">📁</span>
+          <span>Files</span>
+        </div>
+        <div class="nav-item" data-page="assignments">
+          <span class="nav-icon">📋</span>
+          <span>Assignments</span>
+        </div>
+      </div>
+      <div class="nav-section">
+        <div class="nav-label">People</div>
+        <div class="nav-item" data-page="members">
+          <span class="nav-icon">👥</span>
+          <span>Members</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="btn-logout" class="btn btn-secondary btn-full btn-sm">Sign Out</button>
+    </div>
+  </aside>
+
+  <!-- MAIN AREA -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="topbar-actions" id="topbar-actions">
+        <!-- Populated dynamically -->
+        <button id="btn-new-forum" class="btn btn-primary btn-sm hidden">+ New Forum</button>
+        <button id="btn-new-post" class="btn btn-primary btn-sm hidden">+ New Post</button>
+        <button id="btn-new-assignment" class="btn btn-primary btn-sm hidden">+ New Assignment</button>
+      </div>
+    </div>
+
+    <!-- ── DASHBOARD ── -->
+    <div id="page-dashboard" class="page">
+      <div class="content">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">💬</div>
+            <div class="stat-value" id="stat-forums">0</div>
+            <div class="stat-label">Forums</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📁</div>
+            <div class="stat-value" id="stat-files">0</div>
+            <div class="stat-label">Files Shared</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-value" id="stat-assignments">0</div>
+            <div class="stat-label">Assignments</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon">👥</div>
+            <div class="stat-value" id="stat-members">0</div>
+            <div class="stat-label">Members</div>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:20px">
+          <div class="card">
+            <div class="section-header" style="margin-bottom:12px">
+              <h2 class="section-title">📡 Recent Activity</h2>
+            </div>
+            <div id="activity-feed"></div>
+          </div>
+          <div class="card">
+            <div class="section-header" style="margin-bottom:12px">
+              <h2 class="section-title">📅 Upcoming Assignments</h2>
+            </div>
+            <div id="upcoming-assignments"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FORUMS ── -->
+    <div id="page-forums" class="page">
+      <div class="content">
+
+        <!-- Forum list -->
+        <div id="forum-list-view">
+          <div id="forums-list" class="forum-list"></div>
+        </div>
+
+        <!-- Forum detail (post list) -->
+        <div id="forum-detail-view" class="hidden">
+          <button id="btn-back-to-forums" class="btn btn-secondary btn-sm" style="margin-bottom:16px">← All Forums</button>
+          <div class="card" style="margin-bottom:20px;padding:16px 20px">
+            <h2 style="font-size:18px;font-weight:700" id="forum-title"></h2>
+            <p style="font-size:13px;color:var(--text3);margin-top:4px" id="forum-desc"></p>
+          </div>
+          <div class="section-header">
+            <h3 class="section-title">Posts</h3>
+            <button id="btn-new-post-inline" class="btn btn-primary btn-sm" onclick="document.getElementById('btn-new-post').click()">+ New Post</button>
+          </div>
+          <div id="post-list" class="post-list"></div>
+        </div>
+
+        <!-- Post detail -->
+        <div id="post-detail-view" class="hidden">
+          <button id="btn-back-to-forum" class="btn btn-secondary btn-sm" style="margin-bottom:16px">← Back to Forum</button>
+          <div id="post-content"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ── CHAT ── -->
+    <div id="page-chat" class="page">
+      <div style="flex:1;display:flex;padding:20px;gap:0;overflow:hidden">
+        <div style="background:var(--surface);border-radius:var(--radius-lg);display:flex;width:100%;overflow:hidden;border:1px solid var(--border);box-shadow:var(--shadow)">
+
+          <!-- Chat sidebar (user list) -->
+          <div class="chat-sidebar">
+            <div class="chat-sidebar-header">
+              <h3>💬 Direct Messages</h3>
+            </div>
+            <div class="chat-list" id="chat-user-list"></div>
+          </div>
+
+          <!-- Chat main area -->
+          <div class="chat-main">
+            <!-- Empty state -->
+            <div id="chat-empty" class="empty-state" style="flex:1">
+              <div class="empty-state-icon">✉️</div>
+              <h3>Select a conversation</h3>
+              <p>Choose someone from the list to start chatting.</p>
+            </div>
+
+            <!-- Conversation -->
+            <div id="chat-conversation" class="hidden" style="display:flex;flex-direction:column;height:100%">
+              <div class="chat-header">
+                <div class="chat-item-avatar" id="chat-with-avatar" style="width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;background:#2563eb">?</div>
+                <h3 id="chat-with-name">—</h3>
+              </div>
+              <div class="chat-messages" id="messages-container"></div>
+              <div class="chat-input-area">
+                <div class="chat-input-row">
+                  <button class="btn-icon" id="btn-attach-file" title="Attach file">📎</button>
+                  <textarea class="chat-input" id="chat-input-box" placeholder="Type a message… (Enter to send, Shift+Enter for new line)" rows="1"></textarea>
+                  <button class="btn btn-primary" id="btn-send-msg">Send</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <input type="file" id="chat-file-input">
+    </div>
+
+    <!-- ── FILES ── -->
+    <div id="page-files" class="page">
+      <div class="content">
+        <div id="upload-zone" class="upload-zone">
+          <div class="upload-zone-icon">☁️</div>
+          <h3>Drop files here or click to upload</h3>
+          <p>Share documents, presentations, images and more with the class (max 10MB)</p>
+        </div>
+        <div id="files-grid" class="file-grid"></div>
+        <input type="file" id="file-input" multiple>
+      </div>
+    </div>
+
+    <!-- ── ASSIGNMENTS ── -->
+    <div id="page-assignments" class="page">
+      <div class="content">
+        <div id="assignments-list" class="assign-list"></div>
+      </div>
+    </div>
+
+    <!-- ── MEMBERS ── -->
+    <div id="page-members" class="page">
+      <div class="content">
+        <div id="members-list"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ═══════════════ MODALS ═══════════════ -->
+
+<!-- New Forum -->
+<div id="modal-new-forum" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Create New Forum</h2>
+      <button class="btn-icon" id="btn-close-forum-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Forum Name</label>
+        <input id="forum-name-input" type="text" placeholder="e.g. General Discussion">
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <input id="forum-desc-input" type="text" placeholder="What is this forum for?">
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Icon (emoji)</label>
+          <input id="forum-icon-input" type="text" placeholder="💬" maxlength="2">
+        </div>
+        <div class="form-group">
+          <label>Colour</label>
+          <input id="forum-color-input" type="color" value="#2563eb" style="height:42px;padding:4px">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" id="btn-close-forum-modal2" onclick="document.getElementById('modal-new-forum').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-primary" id="btn-create-forum">Create Forum</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Post -->
+<div id="modal-new-post" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Create New Post</h2>
+      <button class="btn-icon" id="btn-close-post-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Title</label>
+        <input id="post-title-input" type="text" placeholder="Post title">
+      </div>
+      <div class="form-group">
+        <label>Content</label>
+        <textarea id="post-body-input" rows="5" placeholder="Write your post…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('modal-new-post').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-primary" id="btn-create-post">Post</button>
+    </div>
+  </div>
+</div>
+
+<!-- New Assignment -->
+<div id="modal-new-assignment" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Create Assignment</h2>
+      <button class="btn-icon" id="btn-close-assign-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Title</label>
+        <input id="assign-title-input" type="text" placeholder="Assignment title">
+      </div>
+      <div class="form-group">
+        <label>Description / Instructions</label>
+        <textarea id="assign-desc-input" rows="4" placeholder="Describe what students need to do…"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label>Due Date</label>
+          <input id="assign-due-input" type="date">
+        </div>
+        <div class="form-group">
+          <label>Points</label>
+          <input id="assign-points-input" type="number" value="100" min="1">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('modal-new-assignment').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-primary" id="btn-create-assignment">Create</button>
+    </div>
+  </div>
+</div>
+
+<!-- Submit Assignment -->
+<div id="modal-submit" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>Submit Assignment</h2>
+      <button class="btn-icon" id="btn-close-submit-modal">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:14px;color:var(--text2);margin-bottom:16px" id="submit-assign-title"></p>
+      <input type="hidden" id="submit-assign-id">
+      <div class="form-group">
+        <label>Notes / Comments</label>
+        <textarea id="submit-notes" rows="3" placeholder="Any notes for your teacher…"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Attach File (optional)</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-secondary btn-sm" onclick="document.getElementById('submit-file').click()">📎 Choose File</button>
+          <span id="submit-file-label" style="font-size:13px;color:var(--text3)">No file chosen</span>
+        </div>
+        <input type="file" id="submit-file">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('modal-submit').classList.add('hidden')">Cancel</button>
+      <button class="btn btn-primary" id="btn-submit-assignment">Submit →</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Submissions (teacher) -->
+<div id="modal-submissions" class="modal-overlay hidden">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="submissions-title">Submissions</h2>
+      <button class="btn-icon" id="btn-close-submissions">✕</button>
+    </div>
+    <div class="modal-body">
+      <div id="submissions-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="document.getElementById('modal-submissions').classList.add('hidden')">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+<script>
+  // Tiny extras
+  document.getElementById('submit-file').addEventListener('change', function() {
+    document.getElementById('submit-file-label').textContent = this.files[0]?.name || 'No file chosen';
+  });
+</script>
+</body>
+</html>
